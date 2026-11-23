@@ -2,3 +2,4 @@
 .obsidian/workspace*.json
 .trash/
 *.backup_*
+.obsidian/plugins/obsidian-git/data.json
