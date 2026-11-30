@@ -3,3 +3,4 @@
 .trash/
 *.backup_*
 .obsidian/plugins/obsidian-git/data.json
+assignment3.cpp
