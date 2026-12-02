@@ -2,11 +2,11 @@
 
 > 仅包含原创模拟题与对应答案解析。
 
-## 5. 原创模拟题（50 分）
+## 5. 原创模拟题与答案解析（题目 + 答案）
 
 > **原创模拟题（不是往年真题）**  
 > 以下题目依据 `quiz2/Preparing for Final Exam.pdf` 公布的题型、分值与 Week 5–11 课程内容原创编写，用于自测，**不是梅西官方试卷**，也不保证考试原题重复。  
-> 建议：闭卷、限时 **180 分钟**、手写代码（不运行），做完再翻到第 6 节对答案。  
+> 建议：闭卷、限时 **180 分钟**、手写代码（不运行），每题做完后立刻对照本题答案（答案紧跟在题目后面）。  
 > 假设所有程序都已写 `#include <iostream>`、`#include <string>`、`#include <vector>`、`#include <list>`、`#include <fstream>` 和 `using namespace std;`（除非题目另有要求）。
 
 **总分 50 分**
@@ -54,186 +54,7 @@ memory[0A] = memory[0B] - memory[0C]
 
 ---
 
-### Q2（7 分）指针、引用与栈
-
-**(a)（3 分）写出程序输出。**
-
-```cpp
-int a = 4, b = 9;
-int *p = &a;
-*p = *p + b;
-b = *p;
-cout << a << " " << b << endl;
-```
-
-**(b)（3 分）写一个函数**，把总分钟数转换成“小时 + 分钟”。要求：
-
-- 函数名为 `split`；
-- 总分钟数用**传值**参数传入；
-- 小时和分钟用**引用参数**带回；
-- 在 `main` 中调用 `split(135, h, m)`，使 `h == 2`、`m == 15`。
-
-写出完整函数和调用代码。
-
-**(c)（1 分）** 一个栈依次执行：
-
-```text
-push(5), push(8), pop(), push(2), push(7)
-```
-
-然后把栈中剩余元素全部 `pop` 并打印。写出打印顺序。
-
----
-
-### Q3（6 分）递归、查找与回溯
-
-> 真实考试 Q3 **不要求你设计全新的递归程序**；重点是读懂递归、数比较次数、解释回溯为什么不会死循环。
-
-**(a)（2 分）** 写出 `factorial(4)` 的返回值，并画出/写出调用链（从 `factorial(4)` 到 base case，再回到结果）。函数如下：
-
-```cpp
-int factorial(int x) {
-    if (x == 0) return 1;
-    int result = x * factorial(x - 1);
-    return result;
-}
-```
-
-**(b)（3 分）** 有序数组：
-
-```text
-id = [12, 25, 31, 47, 52, 68, 79, 90]
-```
-
-要查找 `79`。
-
-1. 用线性查找，从下标 0 开始，需要比较多少次？写出比较过的元素。
-2. 用二分查找（`first = 0, last = 7`，`middle = (first + last) / 2`），需要比较多少次？写出每次的 `middle` 和对应的值。
-
-**(c)（1 分）** 洞穴探险程序用递归 `findpath(here, last)` 找从 0 到 2 的路径。洞穴连接如下：
-
-```text
-0 号洞穴的门通向：4, 1
-1 号洞穴的门通向：0
-2 号洞穴：目标，没有门
-3 号洞穴的门通向：0
-4 号洞穴的门通向：3, 0
-```
-
-版本 1 没有 `marked`，程序从 0 出发会无限循环。写出它循环的路径，并说明版本 2 应该在哪一步检查/设置 `marked` 才能避免。
-
----
-
-### Q4（6 分）图形与 PPM
-
-> 真实考试 Q4 **不要求你设计全新的图像**；更可能是给出图形/代码，让你补全、解释或改错。本题用课程里的国旗练习训练“边界 + 循环 + PPM 头”。
-
-**(a)（3 分）** 用 `pixel_class picture[300][200];` 画意大利国旗：三条**竖**条，从左到右绿、白、红，宽度各 100 像素。颜色：
-
-```text
-绿 (0, 146, 70)
-白 (255, 255, 255)
-红 (206, 43, 55)
-```
-
-写出填充像素的循环代码（只写循环部分，不用写完整的 `main`）。
-
-**(b)（1 分）** 写出这个 300×200 图像的 PPM（P3）文件头 4 行（文件名用 `Italy.ppm`）。
-
-**(c)（1 分）** 为什么写文件时通常让 `y` 在外层、`x` 在内层？如果反过来会怎样？
-
-**(d)（1 分）** `pixel_class::datatofile` 的参数为什么必须写成 `fstream & ppmfile`，而不能写成 `fstream ppmfile`？
-
----
-
-### Q5（15 分）类 + `vector` 完整程序
-
-设计一个 `Movie` 类，保存：
-
-- 片名 `title`（`string`，可能含空格）；
-- 导演 `director`（`string`，可能含空格）；
-- 上映年份 `year`（`int`）；
-- 评分 `rating`（`double`，0–10）。
-
-要求：
-
-1. 所有数据成员 `private`；提供 `public` 的 `loaddata()`、`display()`、`getyear()`、`getrating()`。
-2. `loaddata()` 从键盘读入一部电影；`display()` 输出格式：`片名 / 导演 / 年份 / 评分`。
-3. `main` 中先读入电影数量 `n`，再用 `vector<Movie>` 保存 `n` 部电影。
-4. 输出所有 **2015 年之后（`year > 2015`）** 的电影。
-5. 计算并输出所有电影的平均评分；如果 `n == 0`，输出 `No movies.`，不要除以 0。
-6. 写完整程序（包括 `#include`、类定义、成员函数定义、`main`）。
-
-**评分点（15 分）**：类定义 4 分；成员函数 4 分；`vector` 与输入 3 分；筛选与平均 3 分；输出与边界 1 分。
-
----
-
-### Q6（10 分）找出 5 个错误
-
-下面程序应该读入 **3 名球员** 并显示他们。程序中有 **5 个错误**（编译错误或逻辑错误），每个错误 2 分。
-
-```cpp
-#include <iostream>
-#include <string>
-#include <list>
-using namespace std;
-
-class player_class {
-private:
-    string name;
-    int scores;
-public:
-    void loaddata();
-    void display();
-};
-
-void loaddata() {
-    cout << "Name: ";
-    getline(cin, name);
-    cout << "Score: ";
-    cin >> scores;
-    getchar();
-}
-
-void player_class::display() {
-    cout << name << " " << score << endl;
-}
-
-void displaylist(list<player_class> l) {
-    list<player_class>::iterator ptr;
-    for (ptr = l.begin(); ptr <= l.end(); ptr++) {
-        ptr.display();
-    }
-}
-
-int main() {
-    list<player_class> l;
-    player_class temp;
-    int i;
-    for (i = 0; i <= 3; i++) {
-        temp.loaddata();
-        l.push_back(temp);
-    }
-    displaylist(l);
-    return 0;
-}
-```
-
-对每个错误写出：
-
-1. 出错的那一行/语句；
-2. 为什么错（编译错还是逻辑错）；
-3. 改正后的代码。
-
-> 注意：`displaylist` 按值传 `list` 效率不高，但**不是**题目要的 5 个错误之一；不要把它当成错误来凑数。
-
----
-
-## 6. 原创模拟题答案解析（与题目分开）
-
-> 先独立完成第 5 节，再对照这里。每道题都给出**思路、关键步骤、常见错误**；考试时按步骤写，能拿到过程分。
-
-### 6.1 Q1 答案与解析（MASSEY，6 分）
+### Q1 答案与解析（MASSEY，6 分）
 
 #### (a) 跟踪（3 分）
 
@@ -295,7 +116,38 @@ memory[09] = 0004
 
 ---
 
-### 6.2 Q2 答案与解析（指针、引用、栈，7 分）
+### Q2（7 分）指针、引用与栈
+
+**(a)（3 分）写出程序输出。**
+
+```cpp
+int a = 4, b = 9;
+int *p = &a;
+*p = *p + b;
+b = *p;
+cout << a << " " << b << endl;
+```
+
+**(b)（3 分）写一个函数**，把总分钟数转换成“小时 + 分钟”。要求：
+
+- 函数名为 `split`；
+- 总分钟数用**传值**参数传入；
+- 小时和分钟用**引用参数**带回；
+- 在 `main` 中调用 `split(135, h, m)`，使 `h == 2`、`m == 15`。
+
+写出完整函数和调用代码。
+
+**(c)（1 分）** 一个栈依次执行：
+
+```text
+push(5), push(8), pop(), push(2), push(7)
+```
+
+然后把栈中剩余元素全部 `pop` 并打印。写出打印顺序。
+
+---
+
+### Q2 答案与解析（指针、引用、栈，7 分）
 
 #### (a) 输出（3 分）
 
@@ -362,7 +214,46 @@ int main() {
 
 ---
 
-### 6.3 Q3 答案与解析（递归、查找、回溯，6 分）
+### Q3（6 分）递归、查找与回溯
+
+> 真实考试 Q3 **不要求你设计全新的递归程序**；重点是读懂递归、数比较次数、解释回溯为什么不会死循环。
+
+**(a)（2 分）** 写出 `factorial(4)` 的返回值，并画出/写出调用链（从 `factorial(4)` 到 base case，再回到结果）。函数如下：
+
+```cpp
+int factorial(int x) {
+    if (x == 0) return 1;
+    int result = x * factorial(x - 1);
+    return result;
+}
+```
+
+**(b)（3 分）** 有序数组：
+
+```text
+id = [12, 25, 31, 47, 52, 68, 79, 90]
+```
+
+要查找 `79`。
+
+1. 用线性查找，从下标 0 开始，需要比较多少次？写出比较过的元素。
+2. 用二分查找（`first = 0, last = 7`，`middle = (first + last) / 2`），需要比较多少次？写出每次的 `middle` 和对应的值。
+
+**(c)（1 分）** 洞穴探险程序用递归 `findpath(here, last)` 找从 0 到 2 的路径。洞穴连接如下：
+
+```text
+0 号洞穴的门通向：4, 1
+1 号洞穴的门通向：0
+2 号洞穴：目标，没有门
+3 号洞穴的门通向：0
+4 号洞穴的门通向：3, 0
+```
+
+版本 1 没有 `marked`，程序从 0 出发会无限循环。写出它循环的路径，并说明版本 2 应该在哪一步检查/设置 `marked` 才能避免。
+
+---
+
+### Q3 答案与解析（递归、查找、回溯，6 分）
 
 #### (a) `factorial(4)`（2 分）
 
@@ -438,7 +329,29 @@ factorial(4) = 4 * factorial(3)
 
 ---
 
-### 6.4 Q4 答案与解析（图形，6 分）
+### Q4（6 分）图形与 PPM
+
+> 真实考试 Q4 **不要求你设计全新的图像**；更可能是给出图形/代码，让你补全、解释或改错。本题用课程里的国旗练习训练“边界 + 循环 + PPM 头”。
+
+**(a)（3 分）** 用 `pixel_class picture[300][200];` 画意大利国旗：三条**竖**条，从左到右绿、白、红，宽度各 100 像素。颜色：
+
+```text
+绿 (0, 146, 70)
+白 (255, 255, 255)
+红 (206, 43, 55)
+```
+
+写出填充像素的循环代码（只写循环部分，不用写完整的 `main`）。
+
+**(b)（1 分）** 写出这个 300×200 图像的 PPM（P3）文件头 4 行（文件名用 `Italy.ppm`）。
+
+**(c)（1 分）** 为什么写文件时通常让 `y` 在外层、`x` 在内层？如果反过来会怎样？
+
+**(d)（1 分）** `pixel_class::datatofile` 的参数为什么必须写成 `fstream & ppmfile`，而不能写成 `fstream ppmfile`？
+
+---
+
+### Q4 答案与解析（图形，6 分）
 
 #### (a) 画意大利国旗（3 分）
 
@@ -493,7 +406,29 @@ PPM 要求按**行**存储：先写第 0 行从左到右的所有像素，再写
 
 ---
 
-### 6.5 Q5 答案与解析（类 + `vector`，15 分）
+### Q5（15 分）类 + `vector` 完整程序
+
+设计一个 `Movie` 类，保存：
+
+- 片名 `title`（`string`，可能含空格）；
+- 导演 `director`（`string`，可能含空格）；
+- 上映年份 `year`（`int`）；
+- 评分 `rating`（`double`，0–10）。
+
+要求：
+
+1. 所有数据成员 `private`；提供 `public` 的 `loaddata()`、`display()`、`getyear()`、`getrating()`。
+2. `loaddata()` 从键盘读入一部电影；`display()` 输出格式：`片名 / 导演 / 年份 / 评分`。
+3. `main` 中先读入电影数量 `n`，再用 `vector<Movie>` 保存 `n` 部电影。
+4. 输出所有 **2015 年之后（`year > 2015`）** 的电影。
+5. 计算并输出所有电影的平均评分；如果 `n == 0`，输出 `No movies.`，不要除以 0。
+6. 写完整程序（包括 `#include`、类定义、成员函数定义、`main`）。
+
+**评分点（15 分）**：类定义 4 分；成员函数 4 分；`vector` 与输入 3 分；筛选与平均 3 分；输出与边界 1 分。
+
+---
+
+### Q5 答案与解析（类 + `vector`，15 分）
 
 #### 完整参考程序
 
@@ -625,7 +560,68 @@ Average rating: 8.23333
 
 ---
 
-### 6.6 Q6 答案与解析（找错，10 分）
+### Q6（10 分）找出 5 个错误
+
+下面程序应该读入 **3 名球员** 并显示他们。程序中有 **5 个错误**（编译错误或逻辑错误），每个错误 2 分。
+
+```cpp
+#include <iostream>
+#include <string>
+#include <list>
+using namespace std;
+
+class player_class {
+private:
+    string name;
+    int scores;
+public:
+    void loaddata();
+    void display();
+};
+
+void loaddata() {
+    cout << "Name: ";
+    getline(cin, name);
+    cout << "Score: ";
+    cin >> scores;
+    getchar();
+}
+
+void player_class::display() {
+    cout << name << " " << score << endl;
+}
+
+void displaylist(list<player_class> l) {
+    list<player_class>::iterator ptr;
+    for (ptr = l.begin(); ptr <= l.end(); ptr++) {
+        ptr.display();
+    }
+}
+
+int main() {
+    list<player_class> l;
+    player_class temp;
+    int i;
+    for (i = 0; i <= 3; i++) {
+        temp.loaddata();
+        l.push_back(temp);
+    }
+    displaylist(l);
+    return 0;
+}
+```
+
+对每个错误写出：
+
+1. 出错的那一行/语句；
+2. 为什么错（编译错还是逻辑错）；
+3. 改正后的代码。
+
+> 注意：`displaylist` 按值传 `list` 效率不高，但**不是**题目要的 5 个错误之一；不要把它当成错误来凑数。
+
+---
+
+### Q6 答案与解析（找错，10 分）
 
 5 个错误如下（每个 2 分：指出 1 分，改正 1 分；说明原因也建议写，保险）。
 

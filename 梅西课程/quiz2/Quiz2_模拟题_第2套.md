@@ -2,11 +2,11 @@
 
 > 仅包含原创模拟题与对应答案解析。
 
-## 6. 原创模拟题（50 分）
+## 6. 原创模拟题与答案解析（题目 + 答案）
 
 > **原创模拟题（Original Mock Questions）**  
 > 以下题目依据 `quiz2/Preparing for Final Exam.pdf` 公布的题型、分值与 Week 5–11 课程内容原创编写，用于自测，**不是梅西官方试卷**，也不保证考试原题重复。  
-> 建议：**闭卷、限时 180 分钟、手写代码（不运行）**，做完再翻到第 7 节对答案。  
+> 建议：**闭卷、限时 180 分钟、手写代码（不运行）**，每题做完后立刻对照本题答案（答案紧跟在题目后面）。  
 > 除题目另有说明外，假设程序已写 `#include <iostream>`、`#include <string>`、`#include <vector>`、`#include <list>`、`#include <fstream>` 和 `using namespace std;`。
 
 **总分 50 分**
@@ -52,162 +52,7 @@
 
 ---
 
-### Q2（7 分）指针、引用与栈
-
-**(a)（3 分）** 写出下面程序的输出，并解释 `p` 和 `r` 分别怎样影响 `a`、`b`。
-
-```cpp
-void change(int *p, int &r) {
-    *p = *p + 5;
-    r = r + 2;
-}
-
-int main() {
-    int a = 3, b = 4;
-    change(&a, b);
-    cout << a << " " << b << endl;
-}
-```
-
-**(b)（2 分）** 写一个函数 `swop`，用 **call by reference** 交换两个 `char`，并写出在 `main` 中调用它的代码（`c1='A'`, `c2='B'`，调用后输出 `BA`）。
-
-**(c)（2 分）** 一个栈依次执行：
-
-```text
-push('A'), push('B'), pop(), push('C'), push('D'), pop()
-```
-
-然后把栈中剩余元素全部 `pop` 并打印。写出打印顺序，并说明每一步栈顶是什么。
-
----
-
-### Q3（6 分）递归、查找与回溯
-
-**(a)（2 分）** 下面递归函数 `total(4)` 的返回值是多少？一共调用了多少次 `total`（包括 `total(0)`）？如果删掉 `if (n == 0)` 这一行，会发生什么？
-
-```cpp
-int total(int n) {
-    if (n == 0) {
-        return 0;
-    }
-    return n + total(n - 1);
-}
-```
-
-**(b)（3 分）** 有序数组：
-
-```text
-a = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
-```
-
-分别用线性查找和二分查找（`middle = (first + last) / 2`，整数除法）查找：
-
-1. `4`
-2. `15`
-
-写出每种情况下**比较了多少次**，并写出二分查找每次的 `middle` 和 `a[middle]`。
-
-**(c)（1 分）** 洞穴回溯程序版本 1 没有 `marked`，从 0 出发可能走成 `0 → 4 → 3 → 0 → 4 → 3 → ...`。说明版本 2 需要增加哪三件事，才能避免无限循环。
-
----
-
-### Q4（6 分）图形与 PPM
-
-**(a)（2 分）** 要生成一张 **400 像素宽、200 像素高**、文件名为 `stripe.ppm` 的 P3 图像。写出 PPM 文件头的前 4 行，并回答：这张图有多少个像素、多少个 RGB 数值、原始 RGB 数据大约多少字节？
-
-**(b)（3 分）** 图像数组是 `pixel_class picture[400][200];`。写一段代码：先把整张图涂成蓝色 `(0,0,255)`，再把 `y = 80` 到 `y = 119`（包含 80 和 119）的整行涂成白色 `(255,255,255)`。只写循环部分，不用写完整 `main`。
-
-**(c)（1 分）** 写 PPM 文件时，为什么通常让 `y` 在外层、`x` 在内层？如果反过来会怎样？
-
----
-
-### Q5（15 分）类 + `vector` 完整程序
-
-设计一个 `Book` 类，保存：
-
-- 书名 `title`（`string`，可能含空格）；
-- 价格 `price`（`double`）；
-- 页数 `pages`（`int`）。
-
-要求：
-
-1. 所有数据成员 `private`；提供 `public` 的 `loaddata()`、`display()`、`gettitle()`、`getprice()`、`getpages()`。
-2. `loaddata()` 从键盘读入一本书；如果书名为 `END`，表示输入结束。
-3. `display()` 输出格式：`书名 / $价格 / 页数 pages`。
-4. `main` 中用 `vector<Book>` 保存所有书；循环读入直到书名为 `END`。
-5. 输出所有书的资料；计算并输出平均价格。
-6. 统计并输出页数 **大于 300** 的书有多少本。
-7. 如果一本书都没有，输出 `No books.`，并且不要除以 0。
-8. 写**完整程序**（包括 `#include`、类定义、成员函数定义、`main`）。
-
-**评分点（15 分）**：类定义 4 分；成员函数 4 分；`vector` 与输入 3 分；遍历/平均/统计 3 分；完整性与边界 1 分。
-
----
-
-### Q6（10 分）找出 5 个错误
-
-下面程序应该读入 **3 个整数**，用**前插法**建立链表，然后显示。程序中有 **5 个错误**（编译错误或逻辑错误），每个错误 2 分。
-
-```cpp
-#include <iostream>
-using namespace std;
-
-class Node {
-private:
-    int value;
-    Node *next;
-public:
-    void loaddata(int v, Node *p);
-    int getvalue() { return value; }
-    Node *getnext() { return next; }
-    void setnext(Node *p) { next = p; }
-}
-
-int main() {
-    Node *temp;
-    Node *listpointer = NULL;
-    int number, i;
-    for (i = 0; i <= 3; i++) {
-        cout << "Enter a value ";
-        cin >> number;
-        temp = new Node;
-        temp->loaddata(number, listpointer);
-        listpointer = temp;
-    }
-    displaylist(listpointer);
-}
-
-void displaylist(Node *listpointer) {
-    Node *current;
-    current = listpointer;
-    while (current != NULL) {
-        cout << current->value << ", ";
-        current++;
-    }
-    cout << endl;
-}
-
-void Node::loaddata(int v, Node *p) {
-    value = v;
-    next = p;
-}
-```
-
-对每个错误写出：
-
-1. 出错的那一行/语句；
-2. 为什么错（编译错还是逻辑错）；
-3. 改正后的代码。
-
-> 注意：`new` 之后没有 `delete` 是内存泄漏，但**不是**本题要的 5 个错误之一；`displaylist` 按值传指针是正常的。
-
----
-
-## 7. 原创模拟题答案与解析（与题目分开）
-
-> 先做完第 6 节再看这里。每题按“**思路 → 关键步骤 → 标准答案 → 常见错误**”给分。
-
-### 7.1 Q1 答案与解析（MASSEY，6 分）
+### Q1 答案与解析（MASSEY，6 分）
 
 #### (a) 标准答案（2 分）
 
@@ -290,7 +135,36 @@ for (int i = 5; i > 0; i--) {
 
 ---
 
-### 7.2 Q2 答案与解析（指针、引用、栈，7 分）
+### Q2（7 分）指针、引用与栈
+
+**(a)（3 分）** 写出下面程序的输出，并解释 `p` 和 `r` 分别怎样影响 `a`、`b`。
+
+```cpp
+void change(int *p, int &r) {
+    *p = *p + 5;
+    r = r + 2;
+}
+
+int main() {
+    int a = 3, b = 4;
+    change(&a, b);
+    cout << a << " " << b << endl;
+}
+```
+
+**(b)（2 分）** 写一个函数 `swop`，用 **call by reference** 交换两个 `char`，并写出在 `main` 中调用它的代码（`c1='A'`, `c2='B'`，调用后输出 `BA`）。
+
+**(c)（2 分）** 一个栈依次执行：
+
+```text
+push('A'), push('B'), pop(), push('C'), push('D'), pop()
+```
+
+然后把栈中剩余元素全部 `pop` 并打印。写出打印顺序，并说明每一步栈顶是什么。
+
+---
+
+### Q2 答案与解析（指针、引用、栈，7 分）
 
 #### (a) 标准答案（3 分）
 
@@ -365,7 +239,37 @@ C, A
 
 ---
 
-### 7.3 Q3 答案与解析（递归、查找、回溯，6 分）
+### Q3（6 分）递归、查找与回溯
+
+**(a)（2 分）** 下面递归函数 `total(4)` 的返回值是多少？一共调用了多少次 `total`（包括 `total(0)`）？如果删掉 `if (n == 0)` 这一行，会发生什么？
+
+```cpp
+int total(int n) {
+    if (n == 0) {
+        return 0;
+    }
+    return n + total(n - 1);
+}
+```
+
+**(b)（3 分）** 有序数组：
+
+```text
+a = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+```
+
+分别用线性查找和二分查找（`middle = (first + last) / 2`，整数除法）查找：
+
+1. `4`
+2. `15`
+
+写出每种情况下**比较了多少次**，并写出二分查找每次的 `middle` 和 `a[middle]`。
+
+**(c)（1 分）** 洞穴回溯程序版本 1 没有 `marked`，从 0 出发可能走成 `0 → 4 → 3 → 0 → 4 → 3 → ...`。说明版本 2 需要增加哪三件事，才能避免无限循环。
+
+---
+
+### Q3 答案与解析（递归、查找、回溯，6 分）
 
 #### (a) 标准答案（2 分）
 
@@ -436,7 +340,17 @@ total(4) = 4 + total(3)
 
 ---
 
-### 7.4 Q4 答案与解析（图形，6 分）
+### Q4（6 分）图形与 PPM
+
+**(a)（2 分）** 要生成一张 **400 像素宽、200 像素高**、文件名为 `stripe.ppm` 的 P3 图像。写出 PPM 文件头的前 4 行，并回答：这张图有多少个像素、多少个 RGB 数值、原始 RGB 数据大约多少字节？
+
+**(b)（3 分）** 图像数组是 `pixel_class picture[400][200];`。写一段代码：先把整张图涂成蓝色 `(0,0,255)`，再把 `y = 80` 到 `y = 119`（包含 80 和 119）的整行涂成白色 `(255,255,255)`。只写循环部分，不用写完整 `main`。
+
+**(c)（1 分）** 写 PPM 文件时，为什么通常让 `y` 在外层、`x` 在内层？如果反过来会怎样？
+
+---
+
+### Q4 答案与解析（图形，6 分）
 
 #### (a) 标准答案（2 分）
 
@@ -488,7 +402,30 @@ PPM 的 RGB 数据是**按行**写的：先写第一行从左到右的所有像�
 
 ---
 
-### 7.5 Q5 答案与解析（类 + vector，15 分）
+### Q5（15 分）类 + `vector` 完整程序
+
+设计一个 `Book` 类，保存：
+
+- 书名 `title`（`string`，可能含空格）；
+- 价格 `price`（`double`）；
+- 页数 `pages`（`int`）。
+
+要求：
+
+1. 所有数据成员 `private`；提供 `public` 的 `loaddata()`、`display()`、`gettitle()`、`getprice()`、`getpages()`。
+2. `loaddata()` 从键盘读入一本书；如果书名为 `END`，表示输入结束。
+3. `display()` 输出格式：`书名 / $价格 / 页数 pages`。
+4. `main` 中用 `vector<Book>` 保存所有书；循环读入直到书名为 `END`。
+5. 输出所有书的资料；计算并输出平均价格。
+6. 统计并输出页数 **大于 300** 的书有多少本。
+7. 如果一本书都没有，输出 `No books.`，并且不要除以 0。
+8. 写**完整程序**（包括 `#include`、类定义、成员函数定义、`main`）。
+
+**评分点（15 分）**：类定义 4 分；成员函数 4 分；`vector` 与输入 3 分；遍历/平均/统计 3 分；完整性与边界 1 分。
+
+---
+
+### Q5 答案与解析（类 + vector，15 分）
 
 #### 标准答案（完整程序）
 
@@ -594,7 +531,66 @@ int main() {
 
 ---
 
-### 7.6 Q6 答案与解析（找 5 个错误，10 分）
+### Q6（10 分）找出 5 个错误
+
+下面程序应该读入 **3 个整数**，用**前插法**建立链表，然后显示。程序中有 **5 个错误**（编译错误或逻辑错误），每个错误 2 分。
+
+```cpp
+#include <iostream>
+using namespace std;
+
+class Node {
+private:
+    int value;
+    Node *next;
+public:
+    void loaddata(int v, Node *p);
+    int getvalue() { return value; }
+    Node *getnext() { return next; }
+    void setnext(Node *p) { next = p; }
+}
+
+int main() {
+    Node *temp;
+    Node *listpointer = NULL;
+    int number, i;
+    for (i = 0; i <= 3; i++) {
+        cout << "Enter a value ";
+        cin >> number;
+        temp = new Node;
+        temp->loaddata(number, listpointer);
+        listpointer = temp;
+    }
+    displaylist(listpointer);
+}
+
+void displaylist(Node *listpointer) {
+    Node *current;
+    current = listpointer;
+    while (current != NULL) {
+        cout << current->value << ", ";
+        current++;
+    }
+    cout << endl;
+}
+
+void Node::loaddata(int v, Node *p) {
+    value = v;
+    next = p;
+}
+```
+
+对每个错误写出：
+
+1. 出错的那一行/语句；
+2. 为什么错（编译错还是逻辑错）；
+3. 改正后的代码。
+
+> 注意：`new` 之后没有 `delete` 是内存泄漏，但**不是**本题要的 5 个错误之一；`displaylist` 按值传指针是正常的。
+
+---
+
+### Q6 答案与解析（找 5 个错误，10 分）
 
 #### 标准答案
 
