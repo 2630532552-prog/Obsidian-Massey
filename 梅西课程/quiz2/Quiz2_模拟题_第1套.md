@@ -701,3 +701,388 @@ int main() {
 - 多数或少数错误 → 题目说 5 个，就写 5 个；多写通常不额外得分，还可能把对的改错。
 
 ---
+
+---
+
+## 程序版补充题（问答题改写）
+
+> 这一节把第 1 套里偏“问答/解释”的 **Q1、Q2、Q3、Q4、Q6** 改写成“写程序”的版本；Q5 本来就是完整程序，不再重复。每题仍然是“题目 → 答案与逐步解析”。
+
+### 程序版 P1（对应 Q1）MASSEY：写一段机器码
+
+**题目**：写一段 MASSEY 机器码，从地址 `00` 开始，计算：
+
+```text
+memory[0A] = memory[0B] + 2 * memory[0C]
+```
+
+假设 `memory[0B] = 5`、`memory[0C] = 3`。以 `E000` 结束，并写出 `memory[0A]` 的最终值。
+
+#### 答案与逐步解析
+
+```text
+地址  内容   汇编/说明
+00    310B   R1 = memory[0B]      ; R1 = 5
+01    320C   R2 = memory[0C]      ; R2 = 3
+02    6322   R3 = R2 + R2         ; R3 = 6（2 * memory[0C]）
+03    6313   R3 = R1 + R3         ; R3 = 5 + 6 = 11
+04    430A   memory[0A] = R3      ; 存结果
+05    E000   HALT
+```
+
+最终：`memory[0A] = 000B`（十六进制），即十进制 11。
+
+**逐步解析**：
+
+1. **先确定数据来源**：`memory[0B]`、`memory[0C]` 是内存里的数，必须用 `3xYZ` 读进寄存器，不能用 `1xYZ`（那是立即数）。
+2. **算 2 × C**：MASSEY 没有乘法指令，但 2 × C 就是 C + C，所以 `6322` → `R3 = R2 + R2`。
+3. **加 B**：`6313` → `R3 = R1 + R3`，把 B 和 2C 相加。
+4. **存结果**：`430A` 把 R3 写进 `memory[0A]`。
+5. **结束**：`E000` 停机；检查每条指令的地址连续，且没有把数据放到 PC 会执行到的位置。
+
+**常见错误**：
+
+- 用 `1xYZ` 去读 `memory[0B]`，结果读成了立即数 `0B`。
+- 写成 `6223`（`R2 = R2 + R3`）而不是 `6322`（`R3 = R2 + R2`）；注意 `6xyz` 的第 1 个操作数是**目标寄存器**。
+- 忘记 `E000`，程序继续执行后面的数据。
+- 把最终值写成十进制 11 却标成十六进制；应写 `000B`。
+
+---
+
+### 程序版 P2（对应 Q2）指针 + 栈：完整程序
+
+**题目**：写一个完整的 C++ 程序：
+
+1. 读入 5 个整数到数组；
+2. 写函数 `void minmax(int *arr, int n, int *min, int *max)`，用**指针参数**带回最小值和最大值；
+3. 把这 5 个数依次压入 `stack<int>`；
+4. 先输出最小值/最大值，再把栈中元素全部弹出并打印（体现 LIFO）。
+
+输入示例：`3 1 4 1 5`
+
+#### 答案与逐步解析
+
+```cpp
+#include <iostream>
+#include <stack>
+using namespace std;
+
+void minmax(int *arr, int n, int *min, int *max) {
+    *min = arr[0];
+    *max = arr[0];
+    for (int i = 1; i < n; i++) {
+        if (arr[i] < *min) *min = arr[i];
+        if (arr[i] > *max) *max = arr[i];
+    }
+}
+
+int main() {
+    int a[5];
+    int lo, hi;
+    stack<int> s;
+
+    for (int i = 0; i < 5; i++) {
+        cin >> a[i];
+        s.push(a[i]);
+    }
+
+    minmax(a, 5, &lo, &hi);
+    cout << "min=" << lo << " max=" << hi << endl;
+
+    while (!s.empty()) {
+        cout << s.top() << " ";
+        s.pop();
+    }
+    cout << endl;
+    return 0;
+}
+```
+
+输出：
+
+```text
+min=1 max=5
+5 1 4 1 3
+```
+
+**逐步解析**：
+
+1. **输入 + 入栈**：循环读 5 个数，同时 `s.push(a[i])`；栈底到栈顶就是输入顺序。
+2. **写 minmax**：`min`/`max` 是 `int *`，函数内用 `*min`、`*max` 修改 main 的 `lo`、`hi`；调用时传 `&lo, &hi`。
+3. **初始化**：`*min = arr[0]`、`*max = arr[0]`，再从下标 1 开始比较，避免用未初始化的值。
+4. **输出 min/max**：此时 lo=1、hi=5。
+5. **弹栈**：`top()` 只读，`pop()` 删除；LIFO 所以输出 `5 1 4 1 3`。
+
+**常见错误**：
+
+- `minmax` 参数写成 `int min, int max`（传值），main 的 lo/hi 不会变。
+- 调用写成 `minmax(a, 5, lo, hi)`，漏了 `&`。
+- 忘记 `*min = arr[0]` 初始化，比较时用到垃圾值。
+- 栈输出前忘记 `pop()`，`while (!s.empty())` 变成死循环。
+- 把栈当队列，输出 `3 1 4 1 5`。
+
+---
+
+### 程序版 P3（对应 Q3）递归 + 查找 + 回溯：完整程序
+
+**题目**：写一个完整的 C++ 程序，包含：
+
+1. `int total(int n)`：递归返回 `1+2+...+n`；
+2. `int linearCount(int a[], int n, int key)`：线性查找，返回**比较次数**（找到就停）；
+3. `int binaryCount(int a[], int first, int last, int key)`：递归二分查找，返回**比较次数**；
+4. `bool findpath(int here, int last)`：用标记数组实现洞穴回溯，防止死循环。
+
+在 `main` 中测试：
+
+- `total(4)`；
+- 有序数组 `{12,25,31,47,52,68,79,90}` 查找 `79` 的线性/二分比较次数；
+- 洞穴图：0→{4,1}，1→{0}，2 无门，3→{0}，4→{3,0}；测试 `findpath(0,1)`。
+
+#### 答案与逐步解析
+
+```cpp
+#include <iostream>
+using namespace std;
+
+int total(int n) {
+    if (n == 0) return 0;          // base case
+    return n + total(n - 1);
+}
+
+int linearCount(int a[], int n, int key) {
+    int count = 0;
+    for (int i = 0; i < n; i++) {
+        count++;
+        if (a[i] == key) return count;   // 找到就停
+    }
+    return count;
+}
+
+int binaryCount(int a[], int first, int last, int key) {
+    if (first > last) return 0;    // 找不到
+    int middle = (first + last) / 2;
+    int count = 1;                 // 本次比较
+    if (a[middle] == key) return count;
+    if (a[middle] < key)
+        return count + binaryCount(a, middle + 1, last, key);
+    return count + binaryCount(a, first, middle - 1, key);
+}
+
+int cave[5][3] = {{4, 1, -1}, {0, -1, -1}, {-1, -1, -1}, {0, -1, -1}, {3, 0, -1}};
+int doors[5] = {2, 1, 0, 1, 2};
+bool marked[5] = {false};
+
+bool findpath(int here, int last) {
+    if (here == last) return true;     // 到达目标
+    if (marked[here]) return false;    // 已访问，别绕圈
+    marked[here] = true;               // 标记当前洞穴
+    for (int i = 0; i < doors[here]; i++) {
+        if (findpath(cave[here][i], last)) return true;
+    }
+    return false;
+}
+
+int main() {
+    int a[8] = {12, 25, 31, 47, 52, 68, 79, 90};
+
+    cout << "total(4)=" << total(4) << endl;
+    cout << "linear=" << linearCount(a, 8, 79) << endl;
+    cout << "binary=" << binaryCount(a, 0, 7, 79) << endl;
+    cout << "path=" << findpath(0, 1) << endl;
+    return 0;
+}
+```
+
+输出：
+
+```text
+total(4)=10
+linear=7
+binary=3
+path=1
+```
+
+**逐步解析**：
+
+1. **total**：`total(0)=0` 是 base；`total(4)=4+3+2+1+0=10`，调用 5 次（4、3、2、1、0）。
+2. **linearCount**：每进循环先 `count++`，再比较；79 在下标 6，所以 7 次。
+3. **binaryCount**：每次 `middle` 先记 1 次比较，再根据大小递归左/右半；79 的 middle 是 3(47)→5(68)→6(79)，共 3 次。
+4. **findpath**：`here==last` 成功；`marked` 为真失败；否则标记，再遍历门。0→4→3→0 时 0 已标记，所以不会绕圈；改走 0→1 成功。
+5. **main**：按题目顺序调用四个函数并打印；注意 `findpath` 会修改 `marked`，只调用一次。
+
+**常见错误**：
+
+- `total` 没有 base case，或 base case 写成 `n == 1` 但输入 0 时出错。
+- `linearCount` 在 `if` 之后才 `count++`，少数一次。
+- `binaryCount` 忘记把本次比较 `count=1` 加上，或 `middle` 用浮点。
+- `findpath` 忘记 `marked[here] = true`，或把标记放在循环之后。
+- 重复调用 `findpath` 前没有清空 `marked`，第二次结果被上一次影响。
+
+---
+
+### 程序版 P4（对应 Q4）PPM：完整程序
+
+**题目**：写一个完整的 C++ 程序，使用 `pixel_class` 创建 `stripe.ppm`：
+
+- 图像 **200 像素宽 × 100 像素高**；
+- 背景蓝色 `(0,0,255)`；
+- 在 `y = 40..59` 画一条白色 `(255,255,255)` 横条；
+- 写 P3 header 和全部 RGB 数据，关闭文件。
+
+#### 答案与逐步解析
+
+```cpp
+#include <iostream>
+#include <fstream>
+#include <string>
+using namespace std;
+
+class pixel_class {
+private:
+    int red, green, blue;
+public:
+    void loaddata(int v1, int v2, int v3);
+    void datatofile(fstream &ppmfile);
+};
+
+void pixel_class::loaddata(int v1, int v2, int v3) {
+    red = v1;
+    green = v2;
+    blue = v3;
+}
+
+void pixel_class::datatofile(fstream &ppmfile) {
+    ppmfile << red << " " << green << " " << blue << "  ";
+}
+
+int main() {
+    const int W = 200, H = 100;
+    pixel_class picture[W][H];
+    fstream myfile;
+    string filename = "stripe.ppm";
+
+    // 1. 蓝色背景
+    for (int y = 0; y < H; y++)
+        for (int x = 0; x < W; x++)
+            picture[x][y].loaddata(0, 0, 255);
+
+    // 2. 白色横条 y = 40..59
+    for (int y = 40; y < 60; y++)
+        for (int x = 0; x < W; x++)
+            picture[x][y].loaddata(255, 255, 255);
+
+    // 3. 写 PPM 文件
+    myfile.open(filename.c_str(), fstream::out);
+    myfile << "P3\n";
+    myfile << "# " << filename << endl;
+    myfile << W << " " << H << endl;
+    myfile << 256 << endl;
+    for (int y = 0; y < H; y++) {
+        for (int x = 0; x < W; x++)
+            picture[x][y].datatofile(myfile);
+        myfile << endl;
+    }
+    myfile.close();
+    return 0;
+}
+```
+
+**逐步解析**：
+
+1. **定尺寸**：W=200、H=100；数组写成 `picture[W][H]`，第一维是 x，第二维是 y。
+2. **铺蓝底**：y 外层、x 内层，每个像素 `loaddata(0,0,255)`。
+3. **画白条**：`y = 40; y < 60` 才能包含 40..59；x 整行 0..199。
+4. **写 header**：`P3`、`# stripe.ppm`、`200 100`、`256`；第 3 行先宽后高。
+5. **写数据**：y 外层、x 内层，一行写完 `endl`；`datatofile` 参数用 `fstream &`。
+6. **关闭文件**：`myfile.close()`，否则数据可能没完全写入。
+
+**常见错误**：
+
+- 数组写成 `picture[H][W]`，x/y 反了。
+- 白条写 `y < 59`，少了最后一行 59。
+- header 写成 `100 200`（高宽颠倒）。
+- `datatofile(fstream ppmfile)` 漏 `&`。
+- 先画白条再铺蓝底，白条被覆盖。
+- 忘记 `close()`。
+
+---
+
+### 程序版 P6（对应 Q6）链表：完整程序
+
+**题目**：写一个完整的 C++ 程序：
+
+- 定义 `Node` 类，包含 `int value`、`Node *next`，数据 private；
+- 用**前插法**把 `10、20、30` 插入链表；
+- 用 `displaylist()` 从头遍历并输出；
+- 写出程序输出顺序。
+
+#### 答案与逐步解析
+
+```cpp
+#include <iostream>
+using namespace std;
+
+class Node {
+private:
+    int value;
+    Node *next;
+public:
+    void loaddata(int v, Node *p);
+    int getvalue() { return value; }
+    Node *getnext() { return next; }
+};
+
+void Node::loaddata(int v, Node *p) {
+    value = v;
+    next = p;
+}
+
+Node *listpointer = NULL;
+
+void displaylist() {
+    Node *current = listpointer;
+    while (current != NULL) {
+        cout << current->getvalue() << ", ";
+        current = current->getnext();
+    }
+    cout << endl;
+}
+
+int main() {
+    Node *temp;
+    int values[3] = {10, 20, 30};
+
+    for (int i = 0; i < 3; i++) {
+        temp = new Node;
+        temp->loaddata(values[i], listpointer);
+        listpointer = temp;
+    }
+
+    displaylist();
+    return 0;
+}
+```
+
+输出：
+
+```text
+30, 20, 10,
+```
+
+**逐步解析**：
+
+1. **Node**：`value` 和 `next` 都 private；`loaddata` 一次设置两个值；getter 只读。
+2. **前插**：新节点的 `next` 指向当前 `listpointer`，然后 `listpointer` 指向新节点；顺序不能反。
+3. **插入 10**：链表 10；**插入 20**：20→10；**插入 30**：30→20→10。
+4. **遍历**：`current = listpointer`，每次 `current = current->getnext()`；不能用 `current++`。
+5. **输出**：前插导致倒序，所以是 `30, 20, 10,`。
+
+**常见错误**：
+
+- 先改 `listpointer` 再设置新节点的 `next`，旧链表丢失。
+- 忘记 `listpointer = NULL` 初始化（尤其是局部变量时）。
+- 遍历写 `current++`，不是走到 next。
+- 直接访问 `current->value`（private），应使用 `getvalue()`。
+- 最后一个节点 `next` 不是 `NULL`，遍历停不下来。
+
+---

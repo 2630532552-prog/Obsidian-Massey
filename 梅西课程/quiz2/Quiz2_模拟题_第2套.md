@@ -697,3 +697,391 @@ void displaylist(Node *listpointer) {
 - 多数/少数错误：题目说 5 个，就写 5 个最确定的。
 
 ---
+
+---
+
+## 程序版补充题（问答题改写）
+
+> 这一节把第 2 套里偏“问答/解释”的 **Q1、Q2、Q3、Q4、Q6** 改写成“写程序”的版本；Q5 本来就是完整程序，不再重复。每题仍然是“题目 → 答案与逐步解析”。
+
+### 程序版 P1（对应 Q1）MASSEY：写一段机器码
+
+**题目**：写一段 MASSEY 机器码，从地址 `00` 开始，计算：
+
+```text
+memory[0A] = 3 * memory[0B]
+```
+
+假设 `memory[0B] = 7`。以 `E000` 结束，并写出 `memory[0A]` 的最终值。
+
+#### 答案与逐步解析
+
+```text
+地址  内容   汇编/说明
+00    310B   R1 = memory[0B]      ; R1 = 7
+01    6211   R2 = R1 + R1         ; R2 = 14（2 * B）
+02    6212   R2 = R1 + R2         ; R2 = 21（3 * B）
+03    420A   memory[0A] = R2      ; 存结果
+04    E000   HALT
+```
+
+最终：`memory[0A] = 0015`（十六进制），即十进制 21。
+
+**逐步解析**：
+
+1. **读 B**：`memory[0B]` 是内存里的数，用 `310B` 读进 R1。
+2. **算 2B**：`6211` → `R2 = R1 + R1`，得到 14。
+3. **算 3B**：`6212` → `R2 = R1 + R2`，把 B 再加上去，得到 21。
+4. **存结果**：`420A` 把 R2 写进 `memory[0A]`。
+5. **结束**：`E000` 停机；检查 `6xyz` 的目标寄存器是第 1 个操作数。
+
+**常见错误**：
+
+- 用 `1xYZ` 直接读 `memory[0B]`，结果变成立即数 `0B`。
+- 写 `6212` 后忘记先算 2B，结果只有 2B。
+- 把 `6211` 写成 `6212`，只加了一次。
+- 目标地址写成 `0B`，覆盖了源数据。
+- 忘记 `E000`。
+
+---
+
+### 程序版 P2（对应 Q2）引用 + 栈：完整程序
+
+**题目**：写一个完整的 C++ 程序：
+
+1. 读入一个总分钟数；
+2. 写函数 `void split(int total, int &hours, int &minutes)`，用**引用参数**带回小时和分钟；
+3. 把 `hours`、`minutes` 依次压入 `stack<int>`；
+4. 弹出并打印，观察 LIFO 顺序。
+
+输入示例：`135`
+
+#### 答案与逐步解析
+
+```cpp
+#include <iostream>
+#include <stack>
+using namespace std;
+
+void split(int total, int &hours, int &minutes) {
+    hours = total / 60;
+    minutes = total % 60;
+}
+
+int main() {
+    int total, h, m;
+    cin >> total;
+    split(total, h, m);
+
+    stack<int> s;
+    s.push(h);
+    s.push(m);
+    while (!s.empty()) {
+        cout << s.top() << " ";
+        s.pop();
+    }
+    cout << endl;
+    return 0;
+}
+```
+
+输出：
+
+```text
+15 2
+```
+
+**逐步解析**：
+
+1. **读总分钟数**：`cin >> total`，例如 135。
+2. **split**：`hours = 135 / 60 = 2`；`minutes = 135 % 60 = 15`；引用参数直接改 main 的 h/m。
+3. **入栈**：先 `push(h)` 再 `push(m)`；栈底是 2，栈顶是 15。
+4. **弹栈**：`top()` 先读 15，`pop()` 删除；再读 2；所以输出 `15 2`。
+5. **检查**：输出顺序是 LIFO，不是 `2 15`；如果题目要求“小时 分钟”，应在入栈前直接输出，或用队列。
+
+**常见错误**：
+
+- 参数写成 `int hours, int minutes`（传值），h/m 不变。
+- 调用写 `split(total, &h, &m)`，引用参数不加 `&`。
+- `minutes = total / 60`，把除法当余数。
+- 栈输出顺序以为是 `2 15`，忘记 LIFO。
+- 忘记 `pop()`，`while` 死循环。
+
+---
+
+### 程序版 P3（对应 Q3）递归 + 查找 + 回溯：完整程序
+
+**题目**：写一个完整的 C++ 程序，包含：
+
+1. `int total(int n)`：递归返回 `1+2+...+n`；
+2. `int linearCount(int a[], int n, int key)`：线性查找，返回比较次数；
+3. `int binaryCount(int a[], int first, int last, int key)`：递归二分查找，返回比较次数；
+4. `bool findpath(int here, int last)`：带 `marked` 的洞穴回溯。
+
+在 `main` 中测试：
+
+- `total(4)`；
+- 数组 `1..15` 查找 `4` 和 `15` 的线性/二分比较次数；
+- 洞穴图：0→{1,2}，1→{3}，2 无门，3 无门；测试 `findpath(0,3)`。
+
+#### 答案与逐步解析
+
+```cpp
+#include <iostream>
+using namespace std;
+
+int total(int n) {
+    if (n == 0) return 0;
+    return n + total(n - 1);
+}
+
+int linearCount(int a[], int n, int key) {
+    int count = 0;
+    for (int i = 0; i < n; i++) {
+        count++;
+        if (a[i] == key) return count;
+    }
+    return count;
+}
+
+int binaryCount(int a[], int first, int last, int key) {
+    if (first > last) return 0;
+    int middle = (first + last) / 2;
+    int count = 1;
+    if (a[middle] == key) return count;
+    if (a[middle] < key)
+        return count + binaryCount(a, middle + 1, last, key);
+    return count + binaryCount(a, first, middle - 1, key);
+}
+
+int cave[4][2] = {{1, 2}, {3, -1}, {-1, -1}, {-1, -1}};
+int doors[4] = {2, 1, 0, 0};
+bool marked[4] = {false};
+
+bool findpath(int here, int last) {
+    if (here == last) return true;
+    if (marked[here]) return false;
+    marked[here] = true;
+    for (int i = 0; i < doors[here]; i++) {
+        if (findpath(cave[here][i], last)) return true;
+    }
+    return false;
+}
+
+int main() {
+    int a[15];
+    for (int i = 0; i < 15; i++) a[i] = i + 1;
+
+    cout << "total(4)=" << total(4) << endl;
+    cout << "linear4=" << linearCount(a, 15, 4) << endl;
+    cout << "binary4=" << binaryCount(a, 0, 14, 4) << endl;
+    cout << "linear15=" << linearCount(a, 15, 15) << endl;
+    cout << "binary15=" << binaryCount(a, 0, 14, 15) << endl;
+    cout << "path=" << findpath(0, 3) << endl;
+    return 0;
+}
+```
+
+输出：
+
+```text
+total(4)=10
+linear4=4
+binary4=2
+linear15=15
+binary15=4
+path=1
+```
+
+**逐步解析**：
+
+1. **total**：base `total(0)=0`；`total(4)=4+3+2+1+0=10`，5 次调用。
+2. **linearCount**：查 4 比较 1、2、3、4 → 4 次；查 15 从 1 到 15 → 15 次。
+3. **binaryCount**：查 4 的 middle 7(8)→3(4) → 2 次；查 15 的 middle 7(8)→11(12)→13(14)→14(15) → 4 次。
+4. **findpath**：0 标记，先走 1；1 标记，走 3；3==last 成功，返回 true，不再走 2。
+5. **main**：按顺序输出；`marked` 只被调用一次，不需要手动清空。
+
+**常见错误**：
+
+- `total` 没有 base case，或 base 写成 `n == 1` 但测试 0 时出错。
+- `linearCount` 在比较后才 `count++`，少数一次。
+- `binaryCount` 忘记把本次的 `count=1` 加上。
+- `findpath` 忘记标记或检查标记，0→1→3 可能绕回 0。
+- 数组下标写成 1..15，但 C++ 数组是 0..14。
+
+---
+
+### 程序版 P4（对应 Q4）PPM：完整程序
+
+**题目**：写一个完整的 C++ 程序，使用 `pixel_class` 创建 `greenred.ppm`：
+
+- 图像 **300 像素宽 × 150 像素高**；
+- 背景绿色 `(0,255,0)`；
+- 在 `x = 100..119` 画一条红色 `(255,0,0)` 竖条；
+- 写 P3 header 和全部 RGB 数据，关闭文件。
+
+#### 答案与逐步解析
+
+```cpp
+#include <iostream>
+#include <fstream>
+#include <string>
+using namespace std;
+
+class pixel_class {
+private:
+    int red, green, blue;
+public:
+    void loaddata(int v1, int v2, int v3);
+    void datatofile(fstream &ppmfile);
+};
+
+void pixel_class::loaddata(int v1, int v2, int v3) {
+    red = v1;
+    green = v2;
+    blue = v3;
+}
+
+void pixel_class::datatofile(fstream &ppmfile) {
+    ppmfile << red << " " << green << " " << blue << "  ";
+}
+
+int main() {
+    const int W = 300, H = 150;
+    pixel_class picture[W][H];
+    fstream myfile;
+    string filename = "greenred.ppm";
+
+    // 1. 绿色背景
+    for (int y = 0; y < H; y++)
+        for (int x = 0; x < W; x++)
+            picture[x][y].loaddata(0, 255, 0);
+
+    // 2. 红色竖条 x = 100..119
+    for (int y = 0; y < H; y++)
+        for (int x = 100; x < 120; x++)
+            picture[x][y].loaddata(255, 0, 0);
+
+    // 3. 写 PPM 文件
+    myfile.open(filename.c_str(), fstream::out);
+    myfile << "P3\n";
+    myfile << "# " << filename << endl;
+    myfile << W << " " << H << endl;
+    myfile << 256 << endl;
+    for (int y = 0; y < H; y++) {
+        for (int x = 0; x < W; x++)
+            picture[x][y].datatofile(myfile);
+        myfile << endl;
+    }
+    myfile.close();
+    return 0;
+}
+```
+
+**逐步解析**：
+
+1. **定尺寸**：W=300、H=150；`picture[W][H]`，第一维 x、第二维 y。
+2. **铺绿底**：y 外层、x 内层，每个像素 `loaddata(0,255,0)`。
+3. **画红竖条**：x 固定 100..119，所以 `x = 100; x < 120`；y 整列 0..149。
+4. **写 header**：`P3`、`# greenred.ppm`、`300 150`、`256`。
+5. **写数据**：y 外层、x 内层，每行 `endl`；`fstream &` 传文件流。
+6. **关闭文件**：`close()`。
+
+**常见错误**：
+
+- 竖条写成 `x < 119`，少了 119。
+- 把竖条写成横条（y 固定）。
+- header 写成 `150 300`。
+- `datatofile` 漏 `&`。
+- 先画红条再铺绿底，红条被覆盖。
+
+---
+
+### 程序版 P6（对应 Q6）链表：完整程序
+
+**题目**：写一个完整的 C++ 程序：
+
+- 定义 `Node` 类，包含 `int value`、`Node *next`，数据 private；
+- 用**后插法**把 `10、20、30` 插入链表；
+- 用 `displaylist()` 从头遍历并输出；
+- 写出程序输出顺序。
+
+#### 答案与逐步解析
+
+```cpp
+#include <iostream>
+using namespace std;
+
+class Node {
+private:
+    int value;
+    Node *next;
+public:
+    void loaddata(int v, Node *p);
+    int getvalue() { return value; }
+    Node *getnext() { return next; }
+    void setnext(Node *p) { next = p; }
+};
+
+void Node::loaddata(int v, Node *p) {
+    value = v;
+    next = p;
+}
+
+Node *listpointer = NULL;
+
+void displaylist() {
+    Node *current = listpointer;
+    while (current != NULL) {
+        cout << current->getvalue() << ", ";
+        current = current->getnext();
+    }
+    cout << endl;
+}
+
+int main() {
+    Node *temp, *lastnode;
+    int values[3] = {10, 20, 30};
+
+    // 第一个节点
+    listpointer = new Node;
+    listpointer->loaddata(values[0], NULL);
+    lastnode = listpointer;
+
+    // 后插其余节点
+    for (int i = 1; i < 3; i++) {
+        temp = new Node;
+        temp->loaddata(values[i], NULL);
+        lastnode->setnext(temp);
+        lastnode = temp;
+    }
+
+    displaylist();
+    return 0;
+}
+```
+
+输出：
+
+```text
+10, 20, 30,
+```
+
+**逐步解析**：
+
+1. **Node**：`value`/`next` private；`loaddata` 设置数据和 next；`setnext` 用于后插。
+2. **第一个节点**：`listpointer = new Node`，`loaddata(10, NULL)`，`lastnode` 指向它。
+3. **后插 20**：新节点 `next=NULL`；`lastnode->setnext(temp)` 把 10 的 next 指向 20；`lastnode=temp`。
+4. **后插 30**：同样接到 20 后面；链表 10→20→30。
+5. **遍历**：`current` 从 `listpointer` 开始，每次 `getnext()`；输出同序。
+6. **检查**：最后节点 next 是 NULL；`listpointer` 没被后插改变。
+
+**常见错误**：
+
+- 后插时忘记 `lastnode->setnext(temp)`，新节点没接上。
+- 忘记更新 `lastnode = temp`，一直插在同一个位置。
+- 新节点 `next` 不是 NULL，遍历停不下来。
+- 遍历写 `current++`。
+- 直接访问 `current->value`（private）。
+
+---
