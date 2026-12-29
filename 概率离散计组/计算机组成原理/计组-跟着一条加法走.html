@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'">
+<title>跟着一条加法走 · 计算机组成原理</title>
+<style>
+:root{--ink:#172e38;--sub:#45606b;--hair:#cfdbd9;--ink2:#005b53;--leaf:#d8f4e7;--red:#9a4208;--wheat:#ffebd0}
+*{box-sizing:border-box}
+body{margin:0;background:#f5f5ee;color:var(--ink);font:16px/1.65 -apple-system,"PingFang SC","Microsoft Yahei",sans-serif}
+main{width:min(1080px,94%);margin:0 auto;padding:24px 0 50px}
+header,nav,.line,.bottom,.steps,.status{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+header,.bottom,.status{justify-content:space-between}
+header{border-top:3px solid var(--ink);padding-top:10px}
+header b,.topic{font-size:14px;letter-spacing:.06em;color:var(--ink2)}
+h1{font-size:clamp(25px,3.6vw,38px);line-height:1.34;margin:10px 0 5px;letter-spacing:-.025em}
+p{margin:0 0 12px}p,small{color:var(--sub)}small{font-size:14px}
+button{cursor:pointer;color:var(--ink);background:white;border:1px solid var(--hair);padding:9px 15px;border-radius:9px;font:inherit;font-size:15px;font-weight:600}
+button:hover:not(:disabled){border-color:var(--ink2);box-shadow:0 2px 4px #11242013}
+button:focus-visible,summary:focus-visible{outline:3px solid #a44b00;outline-offset:3px}
+button:disabled{cursor:default;opacity:.4}
+button[aria-pressed=true],#next{background:var(--ink2);color:white;border-color:var(--ink2)}
+code,.mono{font:600 1em/1.5 ui-monospace,Menlo,monospace}
+nav{margin-top:16px;display:grid;grid-template-columns:repeat(3,1fr)}
+nav button{display:flex;justify-content:space-between;gap:5px;align-items:center;font-size:16px}
+#description{margin:8px 0 14px;color:var(--ink2)}
+.stage,.panel,details{background:white;border:1px solid var(--hair);border-radius:14px}
+.stage{padding:17px 22px 13px}
+h2,h3{margin:0;line-height:1.45}h2{font-size:22px}h3{font-size:17px}
+.status{margin-bottom:7px;font-size:14px;color:var(--sub)}
+#signal{display:inline-block;padding:2px 9px;background:#eef3f3;border-radius:6px;color:var(--sub);font-size:14px}
+#explain{color:var(--ink);margin:6px 0 10px;min-height:3.3em}
+#route{background-color:#f0f6f5;background-image:radial-gradient(#d7e2e0 .8px,transparent .8px);background-size:12px 12px;border-radius:10px;padding:16px 10px;display:flex;align-items:center;justify-content:center;gap:14px}
+.block{display:flex;flex-direction:column;align-items:center;text-align:center;border:1px solid #80b9a8;border-radius:9px;min-width:24%;font-size:14px;background:var(--leaf);color:var(--ink2);padding:7px 10px}
+.block b{font-size:20px}.block.to{background:var(--wheat);color:var(--red);border-color:#e7b98a}
+.wire{color:var(--sub);position:relative;min-width:22%;text-align:center;font-size:14px;margin-bottom:12px;border-bottom:2px solid var(--sub)}
+.wire:after{content:"";position:absolute;right:0;bottom:-5px;border-left:9px solid var(--sub);border-top:4px solid transparent;border-bottom:4px solid transparent}
+.steps{gap:5px;margin:13px 0 7px;flex-wrap:nowrap}
+.steps button{border:0;border-radius:0;padding:6px 0;flex:1;min-width:0;font-size:13px;color:var(--sub);border-top:4px solid var(--hair);background:none;font-weight:400}
+.steps button.done{border-color:#54a296}
+.steps button[aria-current=step]{color:var(--red);border-color:#b75411;font-weight:700;background:#fff5e9}
+.ctrl{display:flex;gap:7px}#next{min-width:120px}
+.layout{display:grid;grid-template-columns:1.4fr 1fr;gap:14px;margin:14px 0}
+.panel{padding:14px 20px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:6px;border-bottom:1px solid #e1e9e8}
+th{font-weight:400;color:var(--sub);font-size:14px}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:600}
+.changed{background:var(--wheat);color:var(--red)}
+.from{background:var(--leaf);color:var(--ink2)}
+.legend{font-size:13px;font-weight:500;float:right;line-height:1.7}
+.legend span{padding:3px 6px;border-radius:4px}
+#readout{font-size:15px;border-top:1px solid var(--hair);margin:10px 0;padding-top:9px}
+#test{padding:11px 13px;border-left:3px solid #507368;background:#f1f6f3;font-size:15px}
+details{margin-bottom:10px;padding:12px 20px}details p{margin-top:10px}
+summary{font-weight:600;cursor:pointer}footer{font-size:13px;color:var(--sub);margin:16px 0}
+@media(max-width:740px){
+main{padding-top:12px}body{font-size:15px}.layout{grid-template-columns:1fr}nav button{flex-direction:column;font-size:14px;padding:8px 2px}nav{gap:6px}
+.stage,.panel,details{padding:12px}.block{padding:6px 3px;min-width:30%;font-size:12px}.block b{font-size:15px}
+#route{gap:6px;padding:12px 5px}.wire{font-size:12px;min-width:22%}.steps{gap:2px}
+.bottom small{order:2}.ctrl{width:100%}.ctrl button{padding:9px 8px;flex:1;white-space:nowrap}#next{min-width:100px;flex:1.4}
+td,th{font-size:13px;padding:7px 4px}.legend{font-size:12px}
+#explain{min-height:0}header{gap:0}#signal{font-size:13px}h2{font-size:19px}
+}
+</style>
+</head>
+<body>
+<main>
+<header><b>计算机组成原理　/　寻址与数据通路</b><small>第 7～9 章 · 单总线教学模型</small></header>
+<h1>同一个 8，为什么能加出三个答案？</h1>
+<p>累加器里已经有 2。8 号格里写着 12，12 号格里写着 5。先猜一猜，CPU 最终会把哪个数加到 2 上？</p>
+<nav aria-label="选择寻址方式">
+<button data-mode="0">立即寻址 <code>ADD #8</code></button>
+<button data-mode="1">直接寻址 <code>ADD 8</code></button>
+<button data-mode="2">一次间接 <code>ADD @ 8</code></button>
+</nav>
+<p id="description"></p>
+<section class="stage">
+<div aria-live="polite" aria-atomic="true">
+<div class="status"><b class="topic" id="num"></b><span id="signal"></span></div>
+<h2 id="title"></h2>
+<div id="explain"></div>
+<div id="route"></div>
+</div>
+<div class="steps" id="steps" aria-label="跳到指定动作"></div>
+<div class="bottom"><small>按 ← → 键或点数字逐步看。一步不一定是一拍。</small>
+<div class="ctrl"><button id="restart">重来</button><button id="back">上一步</button><button id="next">下一步 →</button></div></div>
+</section>
+<div class="layout">
+<section class="panel"><h3><span class="legend"><span class="from">本步来源</span> <span class="changed">本步写入</span></span>CPU 内部</h3>
+<table><thead><tr><th>寄存器</th><th>这一格用来记什么</th><th>当前值</th></tr></thead><tbody id="regs"></tbody></table>
+<small>“—”表示本例没有用到旧值，不能当作 0。复制不清空来源。</small></section>
+<section class="panel"><h3>主存 · 只列本题用到的格子</h3>
+<table><thead><tr><th>格号</th><th>里面放着什么</th><th>本条读取</th></tr></thead><tbody id="mem"></tbody></table>
+<div id="readout"></div><div id="test"></div>
+</section></div>
+<details><summary>算完再看 · 把三种答案排在一起</summary>
+<p>方括号代表去主存拿一次内容。每条指令都要先读 20 号，所以“整条读几次”比“取加数读几次”多一次。</p>
+<table><thead><tr><th>方式</th><th>加数</th><th>读过的格号</th><th>AC 结果</th></tr></thead>
+<tbody><tr><td>立即</td><td>8</td><td>20</td><td>2 + 8 = 10</td></tr>
+<tr><td>直接</td><td>M[8] = 12</td><td>20 → 8</td><td>2 + 12 = 14</td></tr>
+<tr><td>一次间接</td><td>M[M[8]] = 5</td><td>20 → 8 → 12</td><td>2 + 5 = 7</td></tr></tbody></table>
+<p>一次间接时，MDR 依次送出整条命令、8、12、12、5。两次送 12 是把同一份内容分别交给 IR 的地址部分和 MAR，只需从主存读一次 8 号。再算上 PC、AC、Z 各送一次，内部共传 8 次。若题目问几拍，还得读它的时序图。</p></details>
+<details><summary>为什么要用 Y 和 Z？课堂图和演示有哪些约定？</summary>
+<p>内部总线像一张公用的便签，一次只能写一个值。先把加数抄进 Y，便签就能给 AC 送原数 2。加法器的结果先交给 Z，等便签空出来才写回 AC。改用专线时，两个输入有各自的通路。图里的 AC 也写作 ACC，ALU 是做加法的电路。</p>
+<p>一次间接的例子按第 9 章第 17～19 页的接线讲，数值为笔记自设。20 号放单字指令，按字编址，无中断。IR 的地址栏可以更新，主存里的指令保持原样。演示把译码与 PC 推进合在锁存指令一步，忽略等待。立即和直接是对照用的教学变式，假设可由 MDR 选出字段并送入相应寄存器。实际能否同时完成某些动作要看具体电路。</p></details>
+<section style="margin-top:14px" aria-label="原创自测">
+<strong>试着改一个数 · 原创自测</strong>
+<p>在纸上把 8 号格的内容从 12 改成 8，其他条件不变。三种加法的结果还会不同吗？一次间接会在 8 号格绕圈吗？</p>
+<details><summary>写完三串格号，再看答案</summary>
+<p>立即寻址只读 20 号，直接用指令里的 8。直接寻址读 20、8，拿到格里的 8。一次间接读 20、8、8，第一次读 8 号得到地址 8，第二次读同一格得到加数 8。</p>
+<p>三种结果这次都是 2 + 8 = 10。一次间接只多查一次地址，最后读到的数直接参加加法。即使两次访问的是同一格，也得把两次读都记下来。这里仍按上面的教学模型逐次访存。</p></details>
+</section>
+<footer>配套阅读　37 有效地址　·　44 指令周期　·　50 两种数据通路　·　51 时序与拍数</footer>
+</main>
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+const names={PC:'下一条指令的地址',MAR:'这一趟要查的格号',MDR:'这一趟读回的内容',IR:'当前指令与地址字段',AC:'原来的数，最后收下结果',Y:'等着参加加法的数',Z:'还没写回的和'}
+let index=0,mode=2,states=[],ins=''
+function build(m){
+ mode=m
+ index=0
+ ins=['ADD #8','ADD 8','ADD @ 8'][mode]
+ $('description').textContent=['# 表示直接用命令里的数。跟踪时看一看，有没有打开 8 号格。','地址 8 指向加数。取到 8 号里的内容就可以停下来。','@ 表示先去 8 号问地址。第一次拿到的数字还不能加。'][mode]
+ const plus=[8,12,5][mode]
+ let reg={PC:20,AC:2},reads=[],bus=0
+ states=[]
+ function add(phase,title,msg,from,a,via,to,b,command,update={},source=[],read=0,isBus=false){
+   reg={...reg,...update}
+   if(read)reads=[...reads,read]
+   if(isBus)bus++
+   states.push({phase,title,msg,from,a,via,to,b,command,reg,source,changed:Object.keys(update),reads,read,bus})
+ }
+ add('准备','先找当前指令，别急着打开 8 号格。','想象你在翻一本有编号的书。PC 是书签，指出下一条命令在第 20 格。现在还没读主存。点“下一步”，先把书签上的编号抄给 MAR。','PC · 书签',20,'准备抄到','MAR · 待查格号','—','初始状态',{},['PC'])
+ add('取指','把 20 交给负责报号的 MAR。','控制单元让 PC 输出，同时让 MAR 收下。你只告诉了主存想找哪一格，内容还没回来。','PC',20,'内部总线','MAR',20,'PCo、MARi',{MAR:20},['PC'],0,true)
+ add('取指','打开 20 号格，取回整条命令。','MAR 给地址 20，控制单元发出读命令。主存把整条指令交给 MDR 暂存。注意它里面既有加法要求，也有那个 8。','主存 20 号',ins,'外部数据线','MDR',ins,'读命令 R',{MDR:ins},[],20)
+ add('取指','留下指令副本，把书签移到 21。','MDR 把整条命令复制给 IR。控制单元认出寻址方式。按字编号且一条占一字，所以 PC 加 1。接下来即使 MAR 再变，PC 仍指向 21。','MDR',ins,'内部总线','IR',ins,'MDRo、IRi，PC 加一',{IR:ins,PC:21},['MDR','PC'],0,true)
+ if(mode>0){
+   const p=mode===1?'执行':'间址'
+   add(p,'把地址字段 8 送到 MAR。',mode===2?'这条命令有 @。8 是问路的地方，下一次回来的是地址。':'这条命令按直接寻址解释。8 就是存放加数的格号。','MDR 的字段',8,'内部总线','MAR',8,'MDRo、MARi',{MAR:8},['MDR'],0,true)
+   add(p,'8 号格里写着 12。',mode===2?'先别加。这里的 12 是要去的格号，像一张告诉你到哪里取件的纸条。':'这次拿到的 12 就是加数。下一步把它送去等候相加，不再去查 12 号。','主存 8 号',12,'外部数据线','MDR',12,'读命令 R',{MDR:12},[],8)
+ }
+ if(mode===2){
+   add('间址','把有效地址 12 记在指令的地址栏。','只更新 IR 的地址部分，动作仍然是加法。间址已经完成，20 号格里的原命令不变。MDR 也还留着 12。','MDR',12,'内部总线','IR 地址栏',12,'MDRo、IRi（地址栏）',{IR:'ADD · 地址 12'},['MDR'],0,true)
+   add('执行','再用刚才的 12，这次给 MAR。','看同一份 12 如何用两遍。上一步写进 IR 的地址栏，这一步从 MDR 交给 MAR，准备按新格号去查主存。没有再读 8 号。','MDR',12,'内部总线','MAR',12,'MDRo、MARi',{MAR:12},['MDR'],0,true)
+   add('执行','读 12 号，终于拿到加数 5。','读命令让 5 覆盖 MDR 中的 12。指定的一次间址早已完成，5 是要参加加法的数，到此为止。','主存 12 号',5,'外部数据线','MDR',5,'读命令 R',{MDR:5},[],12)
+ }
+ add('执行','把 '+plus+' 先存进 Y，空出总线。',mode===0?'立即数就在指令里。取出字段 8 放到 Y，不需要再访问主存。':'总线一次只能送一个值。先把加数抄到 Y，下一次就能送 AC 里面原有的 2。',mode===0?'MDR 的字段':'MDR',plus,'内部总线','Y',plus,'MDRo、Yi',{Y:plus},['MDR'],0,true)
+ add('执行','和已经算好，AC 仍是 2。','Y 保留了 '+plus+'。AC 通过内部总线送出 2。加法器同时看到两个输入，和先存在 Z。看下方 AC 与 Z 的区别。','AC 与 Y','2 + '+plus,'总线与加法器','Z',2+plus,'ACo、ALUi，选择加法并存入 Z',{Z:2+plus},['AC','Y'],0,true)
+ add('写回','把 '+(2+plus)+' 从 Z 写回 AC。','这才是累加器变为 '+(2+plus)+' 的时刻。下一条指令仍从 21 号取。没有任何一次向主存写入。切换上面的寻址方式，观察在哪一步走上了不同的路线。','Z',2+plus,'内部总线','AC',2+plus,'Zo、ACi',{AC:2+plus},['Z'],0,true)
+ for(const el of document.querySelectorAll('[data-mode]'))el.setAttribute('aria-pressed',Number(el.dataset.mode)===mode)
+ $('steps').replaceChildren(...states.map((s,i)=>{
+   const bt=document.createElement('button');bt.textContent=i;bt.title=s.title
+   bt.setAttribute('aria-label','第 '+i+' 步，'+s.title)
+   bt.onclick=()=>show(i)
+   return bt
+ }))
+ show(0)
+}
+function show(n){
+ index=Math.max(0,Math.min(n,states.length-1))
+ const s=states[index],last=index===states.length-1
+ $('num').textContent=s.phase+'　'+index+' / '+(states.length-1)
+ $('signal').textContent=s.command
+ $('title').textContent=s.title
+ $('explain').textContent=s.msg
+ $('route').innerHTML='<div class="block">'+s.from+'<b class="mono">'+s.a+'</b></div><div class="wire">'+s.via+'</div><div class="block to">'+s.to+'<b class="mono">'+s.b+'</b></div>'
+ $('regs').innerHTML=Object.keys(names).map(k=>{
+   const ch=s.changed.includes(k),old=states[index-1]?.reg[k]??'—',val=s.reg[k]??'—'
+   return '<tr class="'+(ch?'changed':s.source.includes(k)?'from':'')+'"><td>'+k+'</td><td>'+names[k]+'</td><td class="mono">'+(ch&&old!=='—'&&k!=='IR'?old+' → ':'')+val+'</td></tr>'
+ }).join('')
+ $('mem').innerHTML=[[20,ins],[8,12],[12,5]].map(([a,b])=>'<tr class="'+(s.read===a?'from':'')+'"><td>'+a+'</td><td class="mono">'+b+'</td><td>'+(s.reads.includes(a)?'第 '+(s.reads.indexOf(a)+1)+' 次':'未读')+'</td></tr>').join('')
+ $('readout').innerHTML='主存读 <b>'+s.reads.length+'</b> 次　·　内部总线送 <b>'+s.bus+'</b> 次<br>已读格号　'+(s.reads.join(' → ')||'尚未读取')
+ $('test').textContent=last?'自己验算一下，拿 2 加上 '+s.reg.Y+' 得到 '+s.reg.AC+'。若只算取指以外的主存读，还剩 '+(s.reads.length-1)+' 次。':s.reg.Z!==undefined?'停一下。现在直接去读 AC，会得到 2 还是 '+s.reg.Z+'？':s.reg.MAR===8?'问自己，12 是要相加的数，还是接下来要报的号？':s.reg.PC===21?'书签已经移到 21，为什么下面的计算还用得到 8？看 IR 是怎样保留命令的。':'先分清地址和内容。PC 里有 20，不代表加数是 20。'
+ Array.from($('steps').children).forEach((b,i)=>{b.className=i<index?'done':'';b.setAttribute('aria-current',i===index?'step':'false')})
+ $('back').disabled=index===0
+ $('restart').disabled=index===0
+ $('next').textContent=last?'再走一遍':'下一步 →'
+}
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>build(Number(b.dataset.mode)))
+$('back').onclick=()=>show(index-1)
+$('next').onclick=()=>show(index===states.length-1?0:index+1)
+$('restart').onclick=()=>show(0)
+document.addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey)return;if(e.key==='ArrowRight')show(index+1);if(e.key==='ArrowLeft')show(index-1)})
+build(2)
+</script>
+</body></html>
