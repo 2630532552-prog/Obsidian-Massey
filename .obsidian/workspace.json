@@ -62,9 +62,43 @@
               "icon": "lucide-file",
               "title": "PPT内容定稿_精简版"
             }
+          },
+          {
+            "id": "27ed8dcfe52c8812",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "file:/Users/macbookpro/Downloads/TTT/TapTap游戏创作激励协议_全文与咨询说明.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": null,
+                "propertiesDisplay": null,
+                "inlineTitle": null
+              },
+              "icon": "lucide-file",
+              "title": "TapTap游戏创作激励协议_全文与咨询说明"
+            }
+          },
+          {
+            "id": "37a45ca997183f0d",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "file:/Users/macbookpro/Documents/ChatGPT/Study/三门课通用-精简全考点与期末重点提示词.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": null,
+                "propertiesDisplay": null,
+                "inlineTitle": null
+              },
+              "icon": "lucide-file",
+              "title": "三门课通用-精简全考点与期末重点提示词"
+            }
           }
         ],
-        "currentTab": 3
+        "currentTab": 5
       }
     ],
     "direction": "vertical"
@@ -240,7 +274,7 @@
       "obsidian-git:Open Git source control": false
     }
   },
-  "active": "53ef0408b14ce8f9",
+  "active": "37a45ca997183f0d",
   "lastOpenFiles": [
     "file:/Users/macbookpro/Documents/Codex/2026-12-13/wo-x-2/outputs/冰原与海洋-游戏架构.md",
     "file:/Users/macbookpro/Desktop/冰原1.0/冰原与海洋-游戏架构.md",
