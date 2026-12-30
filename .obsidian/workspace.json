@@ -96,9 +96,26 @@
               "icon": "lucide-file",
               "title": "三门课通用-精简全考点与期末重点提示词"
             }
+          },
+          {
+            "id": "eb06e5da5a03f008",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "file:/Users/macbookpro/Desktop/北境旅行建造技能增补建议.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": null,
+                "propertiesDisplay": null,
+                "inlineTitle": null
+              },
+              "icon": "lucide-file",
+              "title": "北境旅行建造技能增补建议"
+            }
           }
         ],
-        "currentTab": 5
+        "currentTab": 6
       }
     ],
     "direction": "vertical"
@@ -274,7 +291,7 @@
       "obsidian-git:Open Git source control": false
     }
   },
-  "active": "37a45ca997183f0d",
+  "active": "eb06e5da5a03f008",
   "lastOpenFiles": [
     "概率离散计组/计算机组成原理/精简版与期末版/02_期末重点版.md",
     "概率离散计组/计算机组成原理/精简版与期末版/01_全知识点精简版.md",
